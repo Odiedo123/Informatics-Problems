@@ -24,6 +24,7 @@ int main() {
 }
 
 //Should Use custom hashes to prevent targeted attack on your code
+//! For ints
 struct custom_hash {
     static uint64_t splitmix64(uint64_t x) {
         // http://xorshift.di.unimi.it/splitmix64.c
@@ -36,5 +37,27 @@ struct custom_hash {
     size_t operator()(uint64_t x) const {
         static const uint64_t FIXED_RANDOM = chrono::steady_clock::now().time_since_epoch().count();
         return splitmix64(x + FIXED_RANDOM);
+    }
+};
+
+//! For strings
+struct custom_hash {
+    static uint64_t splitmix64(uint64_t x) {
+        // http://unimi.it
+        x += 0x9e3779b97f4a7c15;
+        x = (x ^ (x >> 30)) * 0xbf58476d1ce4e5b9;
+        x = (x ^ (x >> 27)) * 0x94d049bb133111eb;
+        return x ^ (x >> 31);
+    }
+
+    size_t operator()(const std::string& s) const {
+        static const uint64_t FIXED_RANDOM =
+            std::chrono::steady_clock::now().time_since_epoch().count();
+
+        uint64_t h = FIXED_RANDOM;
+        for (unsigned char c : s) {
+            h = splitmix64(h ^ c);
+        }
+        return h;
     }
 };
